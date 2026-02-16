@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prestige Development Bot - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2f4a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 1400px;
+            height: 900px;
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0d1b2a 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, #00d9ff 2px, #00d9ff 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, #00d9ff 2px, #00d9ff 4px);
+            background-size: 50px 50px;
+            animation: scroll 20s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px 30px;
+            background: linear-gradient(180deg, rgba(0, 217, 255, 0.1) 0%, transparent 100%);
+            border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #00d9ff;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 64px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ffffff 0%, #00d9ff 50%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #8ab4f8;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        /* Content Grid */
+        .content {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px 30px;
+            height: calc(100% - 250px);
+            overflow: hidden;
+        }
+
+        /* Panel Styling */
+        .panel {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            padding: 18px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            max-height: 100%;
+        }
+
+        .panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        .panel::-webkit-scrollbar-thumb {
+            background: rgba(0, 217, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .panel::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 217, 255, 0.5);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            color: #00d9ff;
+            font-weight: 600;
+        }
+
+        .panel-icon {
+            font-size: 24px;
+        }
+
+        .close-btn {
+            color: #666;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ff4444;
+        }
+
+        /* Ticket Categories */
+        .categories {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .category-item {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .category-item:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: #00d9ff;
+            transform: translateX(5px);
+        }
+
+        .category-emoji {
+            font-size: 20px;
+        }
+
+        .category-text {
+            flex: 1;
+        }
+
+        .category-name {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .category-desc {
+            color: #8ab4f8;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        /* Staff List */
+        .staff-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .staff-member {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .staff-member.online {
+            border-left: 3px solid #00ff88;
+        }
+
+        .staff-member.offline {
+            border-left: 3px solid #666;
+            opacity: 0.6;
+        }
+
+        .staff-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+        }
+
+        .status-dot.offline {
+            background: #666;
+        }
+
+        .staff-name {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .staff-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+            color: #8ab4f8;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .leaderboard-item:first-child {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .medal {
+            font-size: 28px;
+            min-width: 35px;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .leaderboard-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 11px;
+            color: #8ab4f8;
+        }
+
+        /* Feature Info */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .feature-value {
+            color: #00d9ff;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .feature-label {
+            color: #8ab4f8;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        /* Footer */
+        .footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 2px solid rgba(0, 217, 255, 0.3);
+            padding: 20px;
+        }
+
+        .features-banner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .feature-highlight {
+            text-align: center;
+        }
+
+        .feature-highlight-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .divider {
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(180deg, transparent, #00d9ff, transparent);
+        }
+
+        /* Button */
+        .action-btn {
+            background: linear-gradient(90deg, #00d9ff, #0099ff);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bg-pattern"></div>
+        
+        <div class="header">
+            <div class="logo">PRESTIGE DEVELOPMENT</div>
+            <div class="title">DISCORD BOT V1</div>
+            <div class="subtitle">Advanced Management System • 170+ Features</div>
+        </div>
+
+        <div class="content">
+            <!-- Left Top: Ticket Categories -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🎫</span>
+                        Support Tickets
+                    </div>
+                    <span class="close-btn">×</span>
+                </div>
+                <div class="categories">
+                    <div class="category-item">
+                        <span class="category-emoji">📋</span>
+                        <div class="category-text">
+                            <div class="category-name">General Support</div>
+                            <div class="category-desc">General questions and help</div>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-emoji">🐛</span>
+                        <div class="category-text">
+                            <div class="category-name">Bug Report</div>
+                            <div class="category-desc">Report bugs or issues</div>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-emoji">💡</span>
+                        <div class="category-text">
+                            <div class="category-name">Suggestion</div>
+                            <div class="category-desc">Share your ideas</div>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-emoji">⚠️</span>
+                        <div class="category-text">
+                            <div class="category-name">Player Report</div>
+                            <div class="category-desc">Report rule violations</div>
+                        </div>
+                    </div>
+                    <div class="category-item">
+                        <span class="category-emoji">💼</span>
+                        <div class="category-text">
+                            <div class="category-name">Staff Application</div>
+                            <div class="category-desc">Apply for staff position</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-value">47</div>
+                        <div class="feature-label">Open Tickets</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">4.8★</div>
+                        <div class="feature-label">Avg Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Top: Staff Management -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">👥</span>
+                        Staff Dashboard
+                    </div>
+                    <span class="close-btn">×</span>
+                </div>
+                <div class="staff-list">
+                    <div class="staff-member online">
+                        <div class="staff-header">
+                            <span class="status-dot"></span>
+                            <span class="staff-name">@StaffMember1</span>
+                        </div>
+                        <div class="staff-stats">
+                            <div class="stat">
+                                <span>Shift:</span>
+                                <span>2h 34m</span>
+                            </div>
+                            <div class="stat">
+                                <span>Tickets:</span>
+                                <span>8</span>
+                            </div>
+                            <div class="stat">
+                                <span>Quota:</span>
+                                <span style="color: #00ff88;">8/5 ✓</span>
+                            </div>
+                            <div class="stat">
+                                <span>Rating:</span>
+                                <span>⭐ 4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="staff-member online">
+                        <div class="staff-header">
+                            <span class="status-dot"></span>
+                            <span class="staff-name">@StaffMember2</span>
+                        </div>
+                        <div class="staff-stats">
+                            <div class="stat">
+                                <span>Shift:</span>
+                                <span>1h 12m</span>
+                            </div>
+                            <div class="stat">
+                                <span>Tickets:</span>
+                                <span>3</span>
+                            </div>
+                            <div class="stat">
+                                <span>Quota:</span>
+                                <span style="color: #ffaa00;">3/5 ⏳</span>
+                            </div>
+                            <div class="stat">
+                                <span>Rating:</span>
+                                <span>⭐ 4.7</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="staff-member offline">
+                        <div class="staff-header">
+                            <span class="status-dot offline"></span>
+                            <span class="staff-name">@StaffMember3</span>
+                        </div>
+                        <div class="staff-stats">
+                            <div class="stat">
+                                <span>Last Shift:</span>
+                                <span>8h ago</span>
+                            </div>
+                            <div class="stat">
+                                <span>Today:</span>
+                                <span>6 tickets</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="action-btn">⏰ Clock In/Out</button>
+            </div>
+
+            <!-- Left Bottom: Leaderboard -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">🏆</span>
+                        Performance Leaderboard
+                    </div>
+                    <span class="close-btn">×</span>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="medal">🥇</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">@TopStaff</div>
+                        <div class="leaderboard-stats">
+                            <span>42 Tickets</span>
+                            <span>⭐ 4.9</span>
+                            <span>18h Worked</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="medal">🥈</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">@Staff2</div>
+                        <div class="leaderboard-stats">
+                            <span>38 Tickets</span>
+                            <span>⭐ 4.7</span>
+                            <span>16h Worked</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaderboard-item">
+                    <div class="medal">🥉</div>
+                    <div class="leaderboard-info">
+                        <div class="leaderboard-name">@Staff3</div>
+                        <div class="leaderboard-stats">
+                            <span>35 Tickets</span>
+                            <span>⭐ 4.8</span>
+                            <span>15h Worked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Bottom: Feature Showcase -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="panel-icon">⚡</span>
+                        System Features
+                    </div>
+                    <span class="close-btn">×</span>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-value">💰</div>
+                        <div class="feature-label">Economy System</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">📊</div>
+                        <div class="feature-label">Leveling & XP</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">🎮</div>
+                        <div class="feature-label">FiveM Status</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">📝</div>
+                        <div class="feature-label">Player Notes</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">🎁</div>
+                        <div class="feature-label">Giveaways</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">📈</div>
+                        <div class="feature-label">Analytics</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">⚙️</div>
+                        <div class="feature-label">Auto-Backups</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-value">🔒</div>
+                        <div class="feature-label">Role Perms</div>
+                    </div>
+                </div>
+                <button class="action-btn" style="margin-top: 20px;">📖 View All Features</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="features-banner">
+                <div class="feature-highlight">
+                    <div class="feature-highlight-title">170+ Features</div>
+                </div>
+                <div class="divider"></div>
+                <div class="feature-highlight">
+                    <div class="feature-highlight-title">Fully Configurable</div>
+                </div>
+                <div class="divider"></div>
+                <div class="feature-highlight">
+                    <div class="feature-highlight-title">Setup in 10 Minutes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
